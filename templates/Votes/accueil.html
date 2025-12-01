@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil - Système de Vote</title>
+    <link rel="stylesheet" href="{% static 'css/accueil.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+            <div class="shape shape-6"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <strong>PRESIDENTIELLE IIPEA 2025</strong>
+            </div>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'Votes:liste_elections' %}" class="nav-link">
+                        <i class="fas fa-list"></i>
+                        Élections
+                    </a>
+                    <a href="{% url 'Votes:historique_votes' %}" class="nav-link">
+                        <i class="fas fa-history"></i>
+                        Mon vote
+                    </a>
+                    <a href="{% url 'Codes:deconnexion' %}" class="nav-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Déconnexion
+                    </a>
+                {% else %}
+                    <a href="{% url 'Codes:authentification' %}" class="nav-link btn-auth">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Se connecter
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête héro -->
+    <header class="hero-header">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge pulse">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-text">🗳️ PRESIDENTIELLE IIPEA 2025</span>
+                </h1>
+                <p class="hero-subtitle">Participez démocratiquement aux élections en toute sécurité et transparence</p>
+                <div class="hero-stats">
+                    <div class="hero-stat fade-in-up">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" data-target="6452">0</div>
+                            <div class="stat-label">Utilisateurs</div>
+                        </div>
+                    </div>
+                    <div class="hero-stat fade-in-up">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" data-target="1">0</div>
+                            <div class="stat-label">Élections</div>
+                        </div>
+                    </div>
+                    <div class="hero-stat fade-in-up">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-double"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" data-target="6452">0</div>
+                            <div class="stat-label">Votes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="voting-animation">
+                    <div class="ballot-box">
+                        <div class="ballot-slot"></div>
+                        <div class="ballot-paper" style="--delay: 0s"></div>
+                        <div class="ballot-paper" style="--delay: 1s"></div>
+                        <div class="ballot-paper" style="--delay: 2s"></div>
+                    </div>
+                    <div class="animation-glow"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <!-- Section Élections Actives -->
+        {% if elections_actives %}
+        <section class="section">
+            <div class="election-grid">
+                {% for election in elections_actives %}
+                <div class="election-card fade-in-up">
+                    <div class="card-header">
+                        <span class="status status-active pulse">
+                            <i class="fas fa-circle"></i>
+                            Active
+                        </span>
+                        <div class="card-badge">
+                            <i class="fas fa-users"></i>
+                            {{ election.get_total_votes }} votes
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="election-title">{{ election.nom }}</h3>
+                        <p class="election-description">{{ election.description|truncatewords:25 }}</p>
+                        <div class="election-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Début: {{ election.date_debut|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-flag-checkered"></i>
+                                <span>Fin: {{ election.date_fin|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-user-friends"></i>
+                                <span>{{ election.candidats.count }} candidats</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'Votes:liste_elections' %}" class="btn btn-primary">
+                            <i class="fas fa-vote-yea"></i>
+                            Allez aux élections
+                        </a>
+                        <div class="time-remaining" data-end="{{ election.date_fin|date:'c' }}">
+                            <i class="fas fa-clock"></i>
+                            <span class="countdown">Calcul...</span>
+                        </div>
+                    </div>
+                    <div class="card-glow"></div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Section Élections Terminées -->
+        {% if elections_terminees %}
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <h2 class="section-title">📋 Élections Terminées</h2>
+            </div>
+            <div class="election-grid">
+                {% for election in elections_terminees %}
+                <div class="election-card fade-in-up">
+                    <div class="card-header">
+                        <span class="status status-finished">
+                            <i class="fas fa-check-circle"></i>
+                            Terminée
+                        </span>
+                        <div class="card-badge">
+                            <i class="fas fa-trophy"></i>
+                            Résultats
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="election-title">{{ election.nom }}</h3>
+                        <p class="election-description">{{ election.description|truncatewords:25 }}</p>
+                        <div class="election-stats">
+                            <div class="stat">
+                                <div class="stat-value">{{ election.get_total_votes }}</div>
+                                <div class="stat-label">Votes totaux</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">{{ election.candidats.count }}</div>
+                                <div class="stat-label">Candidats</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">{{ election.taux_participation }}%</div>
+                                <div class="stat-label">Participation</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'Votes:resultats_election' election.id %}" class="btn btn-secondary">
+                            <i class="fas fa-chart-pie"></i>
+                            Résultats détaillés
+                        </a>
+                    </div>
+                    <div class="card-glow"></div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Section Processus de vote -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h2 class="section-title">🎯 Comment voter ?</h2>
+                <p class="section-subtitle">Processus simple et sécurisé en 4 étapes</p>
+            </div>
+            <div class="process-steps-horizontal">
+                <div class="process-step-horizontal fade-in-up">
+                    <div class="step-number-horizontal">
+                        <span>1</span>
+                        <div class="number-glow-horizontal"></div>
+                    </div>
+                    <div class="step-icon-horizontal">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="step-content-horizontal">
+                        <h3>Code d'Accès Unique</h3>
+                        <p>Obtenez votre code d'accès personnel et sécurisé</p>
+                    </div>
+                </div>
+                <div class="process-step-horizontal fade-in-up">
+                    <div class="step-number-horizontal">
+                        <span>2</span>
+                        <div class="number-glow-horizontal"></div>
+                    </div>
+                    <div class="step-icon-horizontal">
+                        <i class="fas fa-fingerprint"></i>
+                    </div>
+                    <div class="step-content-horizontal">
+                        <h3>Authentification</h3>
+                        <p>Connectez-vous avec votre code sur la plateforme</p>
+                    </div>
+                </div>
+                <div class="process-step-horizontal fade-in-up">
+                    <div class="step-number-horizontal">
+                        <span>3</span>
+                        <div class="number-glow-horizontal"></div>
+                    </div>
+                    <div class="step-icon-horizontal">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <div class="step-content-horizontal">
+                        <h3>Choix du Candidat</h3>
+                        <p>Étudiez les programmes et choisissez votre candidat</p>
+                    </div>
+                </div>
+                <div class="process-step-horizontal fade-in-up">
+                    <div class="step-number-horizontal">
+                        <span>4</span>
+                        <div class="number-glow-horizontal"></div>
+                    </div>
+                    <div class="step-icon-horizontal">
+                        <i class="fas fa-check-shield"></i>
+                    </div>
+                    <div class="step-content-horizontal">
+                        <h3>Confirmation</h3>
+                        <p>Validez définitivement votre choix de vote</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <i class="fas fa-vote-yea"></i>
+                    <span>PRESIDENTIELLE IIPEA 2025</span>
+                </div>
+                <p class="footer-description">
+                    Plateforme démocratique sécurisée pour des élections transparentes et fiables.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h3>Navigation</h3>
+                <a href="#" class="footer-link">Accueil</a>
+                <a href="#" class="footer-link">Élections</a>
+                <a href="#" class="footer-link">Résultats</a>
+            </div>
+            <div class="footer-section">
+                <h3>Légal</h3>
+                <a href="#" class="footer-link">Conditions d'utilisation</a>
+                <a href="#" class="footer-link">Politique de confidentialité</a>
+                <a href="#" class="footer-link">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Présidentielle IIPEA. Tous droits réservés.</p>
+            <div class="footer-certification">
+                <i class="fas fa-shield-check"></i>
+                <span>DibangO</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Animation des compteurs
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 3000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = Math.round(current).toLocaleString();
+                }, 16);
+            });
+        }
+
+        // Compte à rebours pour les élections actives
+        function updateCountdowns() {
+            const countdowns = document.querySelectorAll('.time-remaining');
+            countdowns.forEach(element => {
+                const endDate = new Date(element.getAttribute('data-end'));
+                const now = new Date();
+                const diff = endDate - now;
+
+                if (diff <= 0) {
+                    element.innerHTML = '<i class="fas fa-flag-checkered"></i> Terminée';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                let text = '';
+                if (days > 0) text += `${days}j `;
+                if (hours > 0) text += `${hours}h `;
+                text += `${minutes}m`;
+
+                element.querySelector('.countdown').textContent = text;
+            });
+        }
+
+        // Animation des éléments au défilement
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.fade-in-up');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        // Particules de fond
+        function createParticles() {
+            const container = document.querySelector('.particles-container');
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            animateCounters();
+            updateCountdowns();
+            createParticles();
+            animateOnScroll();
+
+            // Mettre à jour le compte à rebours toutes les minutes
+            setInterval(updateCountdowns, 60000);
+
+            // Animation au défilement
+            window.addEventListener('scroll', animateOnScroll);
+        });
+
+        // Effet de survol sur les cartes
+        document.querySelectorAll('.election-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-2px) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

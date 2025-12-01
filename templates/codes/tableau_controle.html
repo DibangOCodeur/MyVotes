@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de contrôle - Système de Vote</title>
+    <link rel="stylesheet" href="{% static 'css/detail_election.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tableau_controle.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-sliders-h"></i>
+                <strong>TABLEAU DE BORD - PRESIDENTIELLE IIPEA 2025</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Votes:liste_elections' %}" class="nav-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="nav-text">Retour aux élections</span>
+                </a>
+                <a href="{% url 'Codes:deconnexion' %}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Déconnexion</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête de page -->
+    <header class="page-header">
+        <div class="header-container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-sliders-h pulse"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">🎛️ Tableau de Contrôle</h1>
+                    <p class="page-subtitle">Gestion avancée des codes d'accès et des votes</p>
+                </div>
+                <div class="header-status">
+                    <div class="status-badge active">
+                        <i class="fas fa-shield-alt"></i>
+                        Mode Administrateur
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages-section">
+            {% for message in messages %}
+            <div class="alert-message alert-{{ message.tags }} fade-in-up">
+                <div class="alert-icon">
+                    {% if message.tags == 'success' %}
+                    <i class="fas fa-check-circle"></i>
+                    {% elif message.tags == 'error' %}
+                    <i class="fas fa-exclamation-circle"></i>
+                    {% elif message.tags == 'warning' %}
+                    <i class="fas fa-exclamation-triangle"></i>
+                    {% else %}
+                    <i class="fas fa-info-circle"></i>
+                    {% endif %}
+                </div>
+                <div class="alert-content">
+                    <p>{{ message }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Section Statistiques -->
+        <section class="section stats-section fade-in-up">
+            <div class="section-header">
+                <div class="section-decoration">
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.total_codes }}</div>
+                        <div class="stat-label">Total des Codes</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-actif">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.codes_actifs }}</div>
+                        <div class="stat-label">Codes Actifs</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-inactif">
+                    <div class="stat-icon">
+                        <i class="fas fa-pause-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.codes_inactifs }}</div>
+                        <div class="stat-label">Codes Inactifs</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-utilise">
+                    <div class="stat-icon">
+                        <i class="fas fa-vote-yea"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.codes_utilises }}</div>
+                        <div class="stat-label">Codes Utilisés</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-bloque">
+                    <div class="stat-icon">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ stats.codes_bloques }}</div>
+                        <div class="stat-label">Codes Bloqués</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Actions de Contrôle -->
+        <section class="section actions-section fade-in-up">
+            <div class="actions-grid">
+                <div class="action-card danger-card">
+                    <div class="action-icon">
+                        <i class="fas fa-power-off"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>🚫 Couper tous les votes</h3>
+                        <p>Cette action désactivera immédiatement tous les codes actifs et inactifs, empêchant tout nouveau vote.</p>
+                            <form method="post" action="{% url 'Codes:couper_votes' %}" id="cutoffForm">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger" onclick="return confirmCouperVotes()">
+                                    <i class="fas fa-power-off"></i>
+                                    Couper tous les votes
+                                </button>
+                            </form>
+                    </div>
+                </div>
+
+                <div class="action-card warning-card">
+                    <div class="action-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>🔒 Bloquer codes utilisés</h3>
+                        <p>Bloque définitivement tous les codes qui ont déjà été utilisés pour voter (sécurité renforcée).</p>
+                        <a href="{% url 'Codes:bloquer_codes_utilises' %}" class="btn btn-warning">
+                            <i class="fas fa-lock"></i>
+                            Bloquer les codes utilisés
+                        </a>
+                    </div>
+                </div>
+
+                <div class="action-card primary-card">
+                    <div class="action-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>📊 Administration avancée</h3>
+                        <p>Accédez à l'interface d'administration complète pour une gestion détaillée des codes.</p>
+                        <a href="{% url 'admin:index' %}" class="btn btn-primary">
+                            <i class="fas fa-cog"></i>
+                            Interface d'administration
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Gestion des Codes -->
+        <section class="section management-section fade-in-up">
+            <div class="management-grid">
+                <div class="management-card">
+                    <div class="management-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="management-content">
+                        <h3>🚀 Génération de Codes</h3>
+                        <p>Créer 8000 nouveaux codes d'accès pour les électeurs</p>
+                        <a href="{% url 'Codes:generer_8000_codes' %}" class="btn btn-warning">
+                            <i class="fas fa-plus-circle"></i>
+                            Générer 8000 Codes
+                        </a>
+                    </div>
+                </div>
+
+                <div class="management-card">
+                    <div class="management-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="management-content">
+                        <h3>📜 Consultation</h3>
+                        <p>Voir tous les codes générés et leur statut</p>
+                        <a href="{% url 'Codes:afficher_codes' %}" class="btn btn-info">
+                            <i class="fas fa-list"></i>
+                            Voir Tous les Codes
+                        </a>
+                    </div>
+                </div>
+
+                <div class="management-card">
+                    <div class="management-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <div class="management-content">
+                        <h3>📊 Exportation</h3>
+                        <p>Exporter les codes vers un fichier Excel</p>
+                        <a href="{% url 'Codes:exporter_codes_excel' %}" class="btn btn-success">
+                            <i class="fas fa-download"></i>
+                            Exporter en Excel
+                        </a>
+                    </div>
+                </div>
+
+                <div class="management-card">
+                    <div class="management-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="management-content">
+                        <h3>📋 Codes Utilisés</h3>
+                        <p>Exporter la liste des codes déjà utilisés</p>
+                        <a href="{% url 'Codes:exporter_codes_utilises_excel' %}" class="btn btn-secondary">
+                            <i class="fas fa-file-export"></i>
+                            Exporter Codes Utilisés
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Avertissement Important -->
+        <section class="section warning-section fade-in-up">
+            <div class="warning-content">
+                <div class="warning-icon-large">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="warning-text">
+                    <h4>Action Irréversible</h4>
+                    <p>La coupure des votes est une action définitive. Une fois exécutée :</p>
+                    <ul class="warning-list">
+                        <li><i class="fas fa-ban"></i> Aucun nouveau vote ne pourra être effectué</li>
+                        <li><i class="fas fa-key"></i> Les codes actifs deviendront inactifs</li>
+                        <li><i class="fas fa-user-lock"></i> Les électeurs non authentifiés ne pourront plus se connecter</li>
+                        <li><i class="fas fa-undo"></i> Cette action ne peut être annulée que manuellement</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function showConfirmationModal() {
+            const modal = document.getElementById('confirmationModal');
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            setTimeout(() => {
+                const modalContent = modal.querySelector('.modal-content');
+                modalContent.style.transform = 'translate(-50%, -50%) scale(1)';
+                modalContent.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirmationModal');
+            const modalContent = modal.querySelector('.modal-content');
+            
+            modalContent.style.transform = 'translate(-50%, -50%) translateY(-20px) scale(0.9)';
+            modalContent.style.opacity = '0';
+            
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        // Fermer le modal en cliquant à l'extérieur
+        document.getElementById('confirmationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Fermer avec la touche Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats - {{ election.nom }}</title>
+    <link rel="stylesheet" href="{% static 'css/resultats.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond améliorée -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+            <div class="shape shape-6"></div>
+            <div class="shape shape-7"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Confettis pour le gagnant -->
+    <div class="confetti-container"></div>
+
+    <!-- Navigation -->
+    <div class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <strong>Résultats officiels</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Votes:accueil' %}">
+                    <i class="fas fa-home"></i>
+                    Accueil
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'Votes:liste_elections' %}">
+                    <i class="fas fa-list"></i>
+                    Mes Élections
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Carte d'en-tête -->
+        <div class="election-card animated-card">
+            <div class="card-header-election">
+                <div class="election-badge rotating-badge">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="header-title">
+                    <h1 class="title-animation">📊 Résultats - {{ election.nom }}</h1>
+                    <p class="subtitle">Résultats définitifs de l'élection</p>
+                </div>
+                <div class="header-line"></div>
+                <div class="header-sparkles">
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                </div>
+            </div>
+
+            <!-- Statistiques générales -->
+            <div class="card-body-election">
+                <div class="status-indicator slide-in">
+                    <div class="status-dot active"></div>
+                    <div class="status-text">Élection terminée - Résultats définitifs</div>
+                    <div class="status-waves"></div>
+                </div>
+
+                {% if est_administrateur %}
+                <h2 class="section-title">📈 Statistiques de l'Élection</h2>
+                <div class="stats-grid">
+                    <div class="stat-card fade-in-up">
+                        <div class="stat-icon pulse">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number count-up" data-target="{{ total_votes }}">0</div>
+                        <p>Votes exprimés</p>
+                    </div>
+                    <div class="stat-card fade-in-up">
+                        <div class="stat-icon pulse">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-number count-up" data-target="{{ taux_participation }}">0</div>
+                        <p>Taux de participation</p>
+                    </div>
+                    <div class="stat-card fade-in-up">
+                        <div class="stat-icon pulse">
+                            <i class="fas fa-user-friends"></i>
+                        </div>
+                        <div class="stat-number count-up" data-target="{{ election.candidats.count }}">0</div>
+                        <p>Candidats</p>
+                    </div>
+                    
+                    <!-- Candidat gagnant avec photo -->
+                    {% if candidat_gagnant %}
+                    <div class="stat-card fade-in-up winner-card champion-card">
+                        {% if candidat_gagnant.photo %}
+                        <div class="winner-photo-container">
+                            <img src="{{ candidat_gagnant.photo.url }}" alt="{{ candidat_gagnant.prenom }} {{ candidat_gagnant.nom }}" class="winner-photo">
+                            <div class="photo-glow"></div>
+                        </div>
+                        {% endif %}
+                        <div class="stat-icon champion-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="stat-name champion-name">
+                            <span class="name-text">{{ candidat_gagnant.prenom }} {{ candidat_gagnant.nom }}</span>
+                            <div class="sparkle-overlay"></div>
+                        </div>
+                        <p class="champion-text">Candidat élu</p>
+                        <div class="victory-ribbon">VICTOIRE</div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    {% if candidat_gagnant %}
+                    <div class="stat-card fade-in-up winner-card champion-card">
+                        {% if candidat_gagnant.photo %}
+                        <div class="winner-photo-container">
+                            <img src="{{ candidat_gagnant.photo.url }}" alt="{{ candidat_gagnant.prenom }} {{ candidat_gagnant.nom }}" class="winner-photo">
+                            <div class="photo-glow"></div>
+                        </div>
+                        {% endif %}
+                        <div class="stat-icon champion-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="stat-name champion-name">
+                            <span class="name-text">{{ candidat_gagnant.prenom }} {{ candidat_gagnant.nom }}</span>
+                            <div class="sparkle-overlay"></div>
+                        </div>
+                        <p class="champion-text">Candidat élu</p>
+                        <div class="victory-ribbon">VICTOIRE</div>
+                    </div>
+                    {% endif %}
+                {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Résultats détaillés -->
+        <div class="election-card animated-card">
+            <div class="card-header-election">
+                <div class="header-title">
+                    <h2 class="title-animation">🏆 Classement des Candidats</h2>
+                </div>
+                <div class="header-line"></div>
+                <div class="ranking-decoration">
+                    <div class="medal medal-gold"></div>
+                    <div class="medal medal-silver"></div>
+                    <div class="medal medal-bronze"></div>
+                </div>
+            </div>
+
+            <div class="card-body-election">
+                <div class="results-table">
+                    {% for resultat in resultats %}
+                    <div class="resultat-item fade-in-up {% if forloop.first %}winner-row{% endif %}">
+                        <div class="position-container">
+                            <div class="position {% if forloop.first %}first-position{% elif forloop.counter == 2 %}second-position{% elif forloop.counter == 3 %}third-position{% endif %}">
+                                {{ forloop.counter }}
+                                <div class="position-glow"></div>
+                            </div>
+                            {% if forloop.first %}
+                            <div class="trophy-animation">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="candidat-info">
+                            <div class="candidat-avatar">
+                                {% if resultat.candidat.photo %}
+                                <img src="{{ resultat.candidat.photo.url }}" alt="{{ resultat.candidat.prenom }} {{ resultat.candidat.nom }}" class="candidat-photo">
+                                <div class="avatar-glow"></div>
+                                {% else %}
+                                <div class="avatar-placeholder">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="candidat-details">
+                                <div class="candidat-name">
+                                    {{ resultat.candidat.prenom }} {{ resultat.candidat.nom }}
+                                    {% if forloop.first %}
+                                    <span class="winner-badge champion-badge">
+                                        <i class="fas fa-star"></i>
+                                        ÉLU
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% if resultat.candidat.slogan %}
+                                <p class="candidat-slogan">"{{ resultat.candidat.slogan }}"</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-header">
+                                <span class="votes-count">{{ resultat.nb_votes }} voix</span>
+                                <span class="votes-percentage">{{ resultat.pourcentage }}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: {{ resultat.pourcentage }}%;" data-percentage="{{ resultat.pourcentage }}"></div>
+                                <div class="progress-glow"></div>
+                            </div>
+                            <div class="progress-stats">
+                                <div class="vote-bar-animation">
+                                    <div class="bar-segment" style="animation-delay: 0s;"></div>
+                                    <div class="bar-segment" style="animation-delay: 0.2s;"></div>
+                                    <div class="bar-segment" style="animation-delay: 0.4s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% if est_administrateur %}
+        <!-- Détails du scrutin -->
+        <div class="election-card animated-card">
+            <div class="card-header-election">
+                <div class="header-title">
+                    <h2 class="title-animation">📋 Détails du Scrutin</h2>
+                </div>
+                <div class="header-line"></div>
+            </div>
+
+            <div class="card-body-election">
+                <div class="details-grid">
+                    <div class="detail-item fade-in-up">
+                        <div class="detail-icon floating">
+                            <i class="fas fa-signature"></i>
+                        </div>
+                        <div class="detail-content">
+                            <strong>Nom de l'élection:</strong>
+                            <span>{{ election.nom }}</span>
+                        </div>
+                        <div class="detail-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="detail-item fade-in-up">
+                        <div class="detail-icon floating">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="detail-content">
+                            <strong>Période de vote:</strong>
+                            <span>{{ election.date_debut|date:"d/m/Y H:i" }} - {{ election.date_fin|date:"d/m/Y H:i" }}</span>
+                        </div>
+                        <div class="detail-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="detail-item fade-in-up">
+                        <div class="detail-icon floating">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="detail-content">
+                            <strong>Date de publication:</strong>
+                            <span>{{ election.date_fin|date:"d/m/Y H:i" }}</span>
+                        </div>
+                        <div class="detail-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    <div class="detail-item fade-in-up">
+                        <div class="detail-icon floating">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="detail-content">
+                            <strong>Statut:</strong>
+                            <span class="status-badge">{{ election.get_status_display }}</span>
+                        </div>
+                        <div class="detail-arrow">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Bouton d'action -->
+        <div class="action-section">
+            <a href="{% url 'Votes:scores_candidats' election.id %}" class="btn-election glow-button pulse-glow">
+                <div class="btn-content">
+                    <i class="fas fa-chart-bar"></i>
+                    📊 Voir les scores détaillés
+                </div>
+                <div class="btn-shine"></div>
+                <div class="btn-particles"></div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Animation des compteurs
+        function animateCounters() {
+            const counters = document.querySelectorAll('.count-up');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    if (counter.classList.contains('count-up-percent')) {
+                        counter.textContent = Math.round(current) + '%';
+                    } else {
+                        counter.textContent = Math.round(current);
+                    }
+                }, 16);
+            });
+        }
+
+        // Animation des barres de progression
+        function animateProgressBars() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                const percentage = bar.getAttribute('data-percentage');
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                    bar.style.transition = `width 1.5s cubic-bezier(0.4, 0, 0.2, 1) ${percentage * 0.02}s`;
+                }, 300);
+            });
+        }
+
+        // Confettis pour le gagnant
+        function createConfetti() {
+            const container = document.querySelector('.confetti-container');
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                container.appendChild(confetti);
+            }
+        }
+
+        // Particules de fond
+        function createParticles() {
+            const container = document.querySelector('.particles-container');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Animation d'apparition des éléments
+        function animateFadeElements() {
+            const fadeElements = document.querySelectorAll('.fade-in-up');
+            fadeElements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }
+
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            animateCounters();
+            animateProgressBars();
+            createConfetti();
+            createParticles();
+            animateFadeElements();
+
+            // Animation supplémentaire pour le gagnant
+            const winnerCard = document.querySelector('.winner-row');
+            if (winnerCard) {
+                setTimeout(() => {
+                    winnerCard.classList.add('celebrate');
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>

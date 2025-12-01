@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Système de Vote</title>
+    <link rel="stylesheet" href="{% static 'css/detail_election.css' %}">
+    <link rel="stylesheet" href="{% static 'css/afficher_codes.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-list-alt"></i>
+                <strong>GESTION DES CODES - PRESIDENTIELLE IIPEA 2025</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Codes:tableau_controle' %}" class="nav-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="nav-text">Tableau de contrôle</span>
+                </a>
+                <a href="{% url 'Votes:liste_elections' %}" class="nav-link">
+                    <i class="fas fa-vote-yea"></i>
+                    <span class="nav-text">Élections</span>
+                </a>
+                <a href="{% url 'Codes:deconnexion' %}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Déconnexion</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête de page -->
+    <header class="page-header">
+        <div class="header-container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-list-alt"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">📋 {{ title }}</h1>
+                    <p class="page-subtitle">Gestion complète des codes d'accès au système de vote</p>
+                </div>
+                <div class="header-status">
+                    <div class="status-badge active">
+                        <i class="fas fa-database"></i>
+                        {{ page_obj.paginator.count }} codes
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <!-- En-tête avec actions -->
+        <section class="section header-actions fade-in-up">
+            <div class="actions-toolbar">
+                <div class="actions-group">
+                    <a href="{% url 'Codes:exporter_codes_excel' %}" class="btn btn-success">
+                        <i class="fas fa-file-excel"></i>
+                        Exporter tous en Excel
+                    </a>
+                    <a href="{% url 'Codes:exporter_codes_utilises_excel' %}" class="btn btn-info">
+                        <i class="fas fa-vote-yea"></i>
+                        Exporter utilisés en Excel
+                    </a>
+                    <a href="{% url 'Codes:tableau_controle' %}" class="btn btn-secondary">
+                        <i class="fas fa-sliders-h"></i>
+                        Tableau de contrôle
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cartes de statistiques -->
+        <section class="section stats-section fade-in-up">
+            <div class="section-header">
+                <div class="section-decoration">
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                </div>
+            </div>
+
+            <div class="stats-grid-detailed">
+                <div class="stat-card-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ stats.total_codes }}</div>
+                        <div class="stat-label-detailed">Total des Codes</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-actif-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ stats.codes_actifs }}</div>
+                        <div class="stat-label-detailed">Codes Actifs</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-utilise-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-vote-yea"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ stats.codes_utilises }}</div>
+                        <div class="stat-label-detailed">Codes Utilisés</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-inactif-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-pause-circle"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ stats.codes_inactifs }}</div>
+                        <div class="stat-label-detailed">Codes Inactifs</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-bloque-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ stats.codes_bloques }}</div>
+                        <div class="stat-label-detailed">Codes Bloqués</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tableau des codes -->
+        <section class="section table-section fade-in-up">
+            <div class="table-container">
+                {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Statut</th>
+                                <th>Date Création</th>
+                                <th>Date Utilisation</th>
+                                <th>Utilisé par</th>
+                                <th>Adresse IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for code in page_obj %}
+                            <tr class="table-row">
+                                <td class="code-cell">
+                                    <strong>{{ code.code }}</strong>
+                                </td>
+                                <td class="status-cell">
+                                    <span class="status-badge-table 
+                                        {% if code.status == 'actif' %}status-active
+                                        {% elif code.status == 'utilise' %}status-used
+                                        {% elif code.status == 'inactif' %}status-inactive
+                                        {% elif code.status == 'bloque' %}status-blocked
+                                        {% endif %}">
+                                        <i class="status-icon 
+                                            {% if code.status == 'actif' %}fa-check-circle
+                                            {% elif code.status == 'utilise' %}fa-vote-yea
+                                            {% elif code.status == 'inactif' %}fa-pause-circle
+                                            {% elif code.status == 'bloque' %}fa-ban
+                                            {% endif %}"></i>
+                                        {{ code.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="date-cell">
+                                    {{ code.date_creation|date:"d/m/Y H:i" }}
+                                </td>
+                                <td class="date-cell">
+                                    {% if code.date_utilisation %}
+                                        {{ code.date_utilisation|date:"d/m/Y H:i" }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="user-cell">
+                                    {% if code.utilise_par %}
+                                        {{ code.utilise_par.username }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="ip-cell">
+                                    {% if code.ip_utilisation %}
+                                        <code>{{ code.ip_utilisation }}</code>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h3>📭 Aucun code généré</h3>
+                    <p>Il n'y a actuellement aucun code d'accès dans le système.</p>
+                    <a href="{% url 'Codes:generer_8000_codes' %}" class="btn btn-warning">
+                        <i class="fas fa-rocket"></i>
+                        Générer 8000 codes
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Pagination -->
+        {% if page_obj.paginator.num_pages > 1 %}
+        <section class="section pagination-section fade-in-up">
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                    <span class="pagination-count">({{ page_obj.paginator.count }} codes)</span>
+                </div>
+                <div class="pagination-controls">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" class="pagination-btn pagination-first">
+                            <i class="fas fa-angle-double-left"></i>
+                            Première
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}" class="pagination-btn pagination-prev">
+                            <i class="fas fa-angle-left"></i>
+                            Précédent
+                        </a>
+                    {% endif %}
+
+                    <div class="pagination-numbers">
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <span class="pagination-number pagination-active">{{ num }}</span>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <a href="?page={{ num }}" class="pagination-number">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="pagination-btn pagination-next">
+                            Suivant
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}" class="pagination-btn pagination-last">
+                            Dernière
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Actions rapides -->
+        <section class="section quick-actions-section fade-in-up">
+            <div class="quick-actions-grid">
+                <a href="{% url 'Codes:generer_8000_codes' %}" class="quick-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>🚀 Générer 8000 codes</h3>
+                        <p>Créer un nouveau lot de codes d'accès</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'Codes:exporter_codes_excel' %}" class="quick-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>📊 Exporter Excel complet</h3>
+                        <p>Télécharger tous les codes en format Excel</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'Codes:exporter_codes_utilises_excel' %}" class="quick-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-vote-yea"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>🗳️ Exporter codes utilisés</h3>
+                        <p>Codes qui ont déjà servi à voter</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'Codes:tableau_controle' %}" class="quick-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>🎛️ Tableau de contrôle</h3>
+                        <p>Retour au tableau de contrôle principal</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'js/responsive.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmation de Vote - Système de Vote</title>
+    <link rel="stylesheet" href="{% static 'css/detail_election.css' %}">
+    <link rel="stylesheet" href="{% static 'css/confirmation.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <strong>PRESIDENTIELLE IIPEA 2025</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Votes:liste_elections' %}" class="nav-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="nav-text">Retour aux élections</span>
+                </a>
+                <a href="{% url 'Codes:deconnexion' %}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Déconnexion</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête de page -->
+    <header class="page-header">
+        <div class="header-container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-check-circle pulse"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">Vote Enregistré !</h1>
+                    <p class="page-subtitle">Votre vote a été enregistré avec succès dans le système</p>
+                </div>
+                <div class="header-status">
+                    <div class="status-badge active">
+                        <i class="fas fa-shield-alt"></i>
+                        Vote Sécurisé
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <section class="section confirmation-section fade-in-up">
+            <div class="section-header">
+                <div class="section-decoration">
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                </div>
+            </div>
+
+            <!-- Message de succès -->
+            <div class="success-message">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="success-text">
+                    <p>Vous avez voter pour le candidat</p>
+                    <h3>{{ candidat.prenom }} {{ candidat.nom }}</h3>
+                    <p>{{ candidat.slogant }}</p>
+                </div>
+            </div>
+            <!-- Avertissement important -->
+            <div class="security-notice">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="warning-content">
+                    <h4>⚠️ Important</h4>
+                    <p>Votre vote est maintenant définitif et ne peut pas être modifié. Le système garantit l'anonymat et la sécurité de votre choix.</p>
+                </div>
+            </div>
+            <!-- Actions -->
+            <div class="confirmation-actions">
+                <a href="{% url 'Votes:liste_elections' %}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour aux Élections
+                </a>
+                <a href="{% url 'Votes:scores_candidats' election.id %}" class="btn btn-secondary">
+                    <i class="fas fa-chart-bar"></i>
+                    Voir les scores
+                </a>
+                <a href="{% url 'Votes:historique_votes' %}" class="btn btn-secondary">
+                    <i class="fas fa-history"></i>
+                    Mon Historique
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'js/responsive.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Générer des codes d'accès automatiquement</h1>
+    
+    <div class="module">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-row">
+                <div>
+                    <label for="quantite">Nombre de codes à générer :</label>
+                    <input type="number" name="quantite" id="quantite" value="8000" min="1" max="100000" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div>
+                    <label for="longueur">Longueur des codes :</label>
+                    <input type="number" name="longueur" id="longueur" value="10" min="6" max="20" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div>
+                    <label for="statut">Statut initial :</label>
+                    <select name="statut" id="statut">
+                        <option value="actif">Actif</option>
+                        <option value="inactif">Inactif</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="submit-row">
+                <input type="submit" value="Générer les codes" class="default">
+                <a href="../" class="button">Annuler</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="help">
+        <h3>Informations :</h3>
+        <ul>
+            <li>Les codes sont générés de manière aléatoire et sont uniques</li>
+            <li>Chaque code ne peut être utilisé qu'une seule fois</li>
+            <li>Les codes "Actifs" peuvent être utilisés immédiatement pour voter</li>
+            <li>Les codes "Inactifs" doivent être activés manuellement</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

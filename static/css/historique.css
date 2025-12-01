@@ -1,0 +1,899 @@
+/* Styles améliorés pour la page d'historique des votes */
+
+/* Bandeau administrateur */
+.admin-alert {
+    padding: 1.5rem 2rem;
+}
+
+.alert-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    border: 2px solid transparent;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.alert-message::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.alert-message:hover::before {
+    left: 100%;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+.alert-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.5rem;
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+    flex-shrink: 0;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-content h4 {
+    color: var(--primary-blue);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.alert-content p {
+    color: var(--gray);
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* Section Header améliorée */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.section-header-content {
+    flex: 1;
+}
+
+.section-header-content .section-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--dark-blue);
+    margin-bottom: 0.5rem;
+    margin: 0;
+}
+
+.section-header-content .section-subtitle {
+    color: var(--gray);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.section-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.8rem;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    flex-shrink: 0;
+}
+
+.section-decoration {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    animation: dotPulse 2s infinite;
+}
+
+.pulse-dot:nth-child(2) { animation-delay: 0.2s; }
+.pulse-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Statistiques Globales */
+.stats-section {
+    text-align: center;
+}
+
+.stats-grid-detailed {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.stat-card-detailed {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--off-white) 0%, var(--white) 100%);
+    border-radius: 16px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card-detailed:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(30, 64, 175, 0.15);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+.stat-card-detailed::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+    transition: left 0.6s ease;
+}
+
+.stat-card-detailed:hover::before {
+    left: 100%;
+}
+
+.stat-icon-detailed {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.8rem;
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+    flex-shrink: 0;
+}
+
+.stat-actif-detailed .stat-icon-detailed {
+    background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+}
+
+.stat-utilise-detailed .stat-icon-detailed {
+    background: linear-gradient(135deg, var(--accent-gold) 0%, var(--gold-dark) 100%);
+}
+
+.stat-inactif-detailed .stat-icon-detailed {
+    background: linear-gradient(135deg, var(--gray) 0%, #475569 100%);
+}
+
+.stat-content-detailed {
+    text-align: left;
+    flex: 1;
+}
+
+.stat-number-detailed {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--dark-blue);
+    margin-bottom: 0.25rem;
+    line-height: 1;
+}
+
+.stat-label-detailed {
+    font-size: 0.9rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+/* Actions Administrateur */
+.admin-actions-section {
+    text-align: center;
+}
+
+.admin-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.admin-action-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--off-white) 0%, var(--white) 100%);
+    border-radius: 16px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(30, 64, 175, 0.15);
+    border-color: rgba(59, 130, 246, 0.2);
+    text-decoration: none;
+}
+
+.admin-action-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+    transition: left 0.6s ease;
+}
+
+.admin-action-card:hover::before {
+    left: 100%;
+}
+
+.admin-action-card .action-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.8rem;
+    box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+    flex-shrink: 0;
+}
+
+.admin-action-card .action-content {
+    flex: 1;
+    text-align: left;
+}
+
+.admin-action-card .action-content h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark-blue);
+    margin-bottom: 0.5rem;
+}
+
+.admin-action-card .action-content p {
+    color: var(--gray);
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+/* Conteneur de tableau amélioré */
+.table-container {
+    position: relative;
+}
+
+/* Version Desktop */
+.table-desktop {
+    display: block;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.data-table th {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+    color: var(--white);
+    padding: 1.2rem 1rem;
+    font-weight: 600;
+    text-align: left;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none;
+    position: relative;
+}
+
+.data-table th i {
+    margin-right: 0.5rem;
+    opacity: 0.9;
+}
+
+.data-table td {
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    vertical-align: middle;
+    transition: all 0.2s ease;
+}
+
+.table-row {
+    background: var(--white);
+    transition: all 0.3s ease;
+}
+
+.table-row:hover {
+    background: linear-gradient(135deg, var(--off-white) 0%, rgba(219, 234, 254, 0.3) 100%);
+    transform: translateX(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Cellules améliorées */
+.voter-cell .voter-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.voter-avatar {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, var(--accent-gold) 0%, var(--gold-dark) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.voter-details {
+    flex: 1;
+}
+
+.voter-name {
+    color: var(--dark-blue);
+    font-size: 0.95rem;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.voter-code {
+    font-size: 0.75rem;
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.voter-code i {
+    color: var(--accent-gold);
+    font-size: 0.7rem;
+}
+
+.election-cell .election-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.election-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.election-details {
+    flex: 1;
+}
+
+.election-name {
+    color: var(--dark-blue);
+    font-size: 0.95rem;
+    display: block;
+    margin-bottom: 0.2rem;
+}
+
+.election-date {
+    font-size: 0.75rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.candidate-cell .candidate-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.candidate-avatar {
+    flex-shrink: 0;
+}
+
+.candidate-photo {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--light-blue);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.avatar-placeholder-small {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--secondary-blue) 0%, var(--primary-blue) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 3px solid var(--light-blue);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.candidate-details {
+    flex: 1;
+}
+
+.candidate-name {
+    color: var(--dark-blue);
+    font-size: 0.95rem;
+    display: block;
+    margin-bottom: 0.2rem;
+}
+
+.candidate-slogan {
+    font-style: italic;
+    color: var(--accent-gold);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.date-cell .date-info {
+    text-align: center;
+}
+
+.vote-date {
+    font-weight: 700;
+    color: var(--dark-blue);
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+}
+
+.vote-time {
+    font-weight: 600;
+    color: var(--primary-blue);
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+}
+
+.vote-relative {
+    font-size: 0.7rem;
+    color: var(--gray);
+    text-transform: lowercase;
+}
+
+.ip-cell .ip-info {
+    text-align: center;
+}
+
+.ip-address {
+    background: var(--off-white);
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: var(--dark-blue);
+    border: 1px solid var(--light-gray);
+    display: block;
+    margin-bottom: 0.3rem;
+}
+
+.ip-location {
+    font-size: 0.7rem;
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+}
+
+.ip-location i {
+    color: var(--accent-gold);
+    font-size: 0.6rem;
+}
+
+.anonyme-cell .anonyme-info {
+    text-align: center;
+}
+
+.anonyme-id {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: var(--dark-blue);
+    background: var(--off-white);
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--light-gray);
+    display: block;
+    margin-bottom: 0.3rem;
+    word-break: break-all;
+}
+
+.anonyme-hash {
+    font-size: 0.7rem;
+    color: var(--gray);
+    font-family: 'Courier New', monospace;
+}
+
+/* Version Mobile */
+.table-mobile {
+    display: none;
+}
+
+.vote-card {
+    background: linear-gradient(135deg, var(--off-white) 0%, var(--white) 100%);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.vote-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+.vote-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+    transition: left 0.6s ease;
+}
+
+.vote-card:hover::before {
+    left: 100%;
+}
+
+.vote-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.vote-id {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    color: var(--white);
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.vote-date-mobile {
+    color: var(--gray);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.vote-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.vote-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.vote-field label {
+    font-size: 0.75rem;
+    color: var(--gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vote-field label i {
+    color: var(--primary-blue);
+    width: 16px;
+}
+
+.voter-mobile {
+    color: var(--dark-blue);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.code-mobile {
+    color: var(--gray);
+    font-size: 0.75rem;
+    font-family: 'Courier New', monospace;
+}
+
+.candidate-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.candidate-photo-mobile {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--light-blue);
+}
+
+.ip-mobile {
+    background: var(--off-white);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: var(--dark-blue);
+    border: 1px solid var(--light-gray);
+}
+
+.anonyme-mobile {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: var(--dark-blue);
+    background: var(--off-white);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--light-gray);
+    word-break: break-all;
+}
+
+/* État vide amélioré */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, var(--off-white) 0%, var(--white) 100%);
+    border-radius: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.empty-icon {
+    font-size: 5rem;
+    color: var(--light-gray);
+    margin-bottom: 2rem;
+    opacity: 0.7;
+}
+
+.empty-state h3 {
+    color: var(--gray);
+    margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.empty-state p {
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--gray);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Responsive amélioré */
+@media (max-width: 1200px) {
+    .data-table th,
+    .data-table td {
+        padding: 1rem 0.75rem;
+    }
+    
+    .voter-info,
+    .election-info,
+    .candidate-info {
+        gap: 0.75rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .data-table {
+        font-size: 0.85rem;
+    }
+    
+    .voter-avatar,
+    .election-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 1rem;
+    }
+    
+    .candidate-photo,
+    .avatar-placeholder-small {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .stats-grid-detailed {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .admin-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .table-desktop {
+        display: none;
+    }
+    
+    .table-mobile {
+        display: block;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .section-header-content {
+        text-align: center;
+    }
+    
+    .section-decoration {
+        margin-left: 0;
+    }
+    
+    .stats-grid-detailed {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card-detailed,
+    .admin-action-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .stat-content-detailed,
+    .admin-action-card .action-content {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .vote-card {
+        padding: 1.25rem;
+    }
+    
+    .vote-card-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+    
+    .empty-state {
+        padding: 3rem 1.5rem;
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+    }
+    
+    .alert-message {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+}
+
+/* Animation de chargement */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table-row {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.table-row:nth-child(even) {
+    animation-delay: 0.1s;
+}
+
+.table-row:nth-child(odd) {
+    animation-delay: 0.2s;
+}
+
+.vote-card {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+.vote-card:nth-child(even) {
+    animation-delay: 0.1s;
+}
+
+.vote-card:nth-child(odd) {
+    animation-delay: 0.2s;
+}
+
+.stat-card-detailed,
+.admin-action-card {
+    animation: fadeIn 0.5s ease forwards;
+}

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if est_administrateur %}Historique Général des Votes{% else %}Mon Historique de Votes{% endif %} - Système de Vote</title>
+    <link rel="stylesheet" href="{% static 'css/detail_election.css' %}">
+    <link rel="stylesheet" href="{% static 'css/historique.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-history"></i>
+                <strong>{% if est_administrateur %}HISTORIQUE GÉNÉRAL{% else %}MON HISTORIQUE{% endif %}</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Votes:liste_elections' %}" class="nav-link">
+                    <i class="fas fa-vote-yea"></i>
+                    <span class="nav-text">Élections</span>
+                </a>
+                <a href="{% url 'Votes:accueil' %}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span class="nav-text">Accueil</span>
+                </a>
+                <a href="{% url 'Codes:deconnexion' %}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Déconnexion</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête de page -->
+    <header class="page-header">
+        <div class="header-container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">
+                        {% if est_administrateur %}
+                            📊 Historique Général des Votes
+                        {% else %}
+                            📋 Mon Historique de Votes
+                        {% endif %}
+                    </h1>
+                    <p class="page-subtitle">
+                        {% if est_administrateur %}
+                            Consultation complète de tous les votes enregistrés
+                        {% else %}
+                            Retrouvez l'historique de vos participations aux élections
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="header-status">
+                    {% if est_administrateur %}
+                    <div class="status-badge active">
+                        <i class="fas fa-user-shield"></i>
+                        Mode Administrateur
+                    </div>
+                    {% else %}
+                    <div class="status-badge">
+                        <i class="fas fa-user"></i>
+                        {{ votes.count }} vote{{ votes.count|pluralize }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <!-- Bandeau administrateur -->
+        {% if est_administrateur %}
+        <section class="section admin-alert fade-in-up">
+            <div class="alert-message alert-info">
+                <div class="alert-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="alert-content">
+                    <h4>👨‍💼 Mode Administrateur</h4>
+                    <p>Vous visualisez l'historique complet de tous les votes enregistrés dans le système.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistiques pour admin -->
+        <section class="section stats-section fade-in-up">
+            <div class="section-header">
+                <div class="section-decoration">
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                    <div class="pulse-dot"></div>
+                </div>
+            </div>
+
+            <div class="stats-grid-detailed">
+                <div class="stat-card-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-vote-yea"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ total_votes }}</div>
+                        <div class="stat-label-detailed">Total Votes</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-actif-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ electeurs_uniques }}</div>
+                        <div class="stat-label-detailed">Électeurs Uniques</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-utilise-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ elections_uniques }}</div>
+                        <div class="stat-label-detailed">Élections</div>
+                    </div>
+                </div>
+
+                <div class="stat-card-detailed stat-inactif-detailed">
+                    <div class="stat-icon-detailed">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <div class="stat-content-detailed">
+                        <div class="stat-number-detailed">{{ candidats_uniques }}</div>
+                        <div class="stat-label-detailed">Candidats</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Section des votes -->
+        <section class="section votes-section fade-in-up">
+
+            {% if votes %}
+            <div class="table-container">
+                <!-- En-têtes du tableau pour desktop -->
+                <div class="table-desktop">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    {% if est_administrateur %}
+                                        <th class="column-electeur">
+                                            <i class="fas fa-user"></i>
+                                            Électeur
+                                        </th>
+                                    {% endif %}
+                                    <th class="column-election">
+                                        <i class="fas fa-vote-yea"></i>
+                                        Élection
+                                    </th>
+                                    <th class="column-candidate">
+                                        <i class="fas fa-user-tie"></i>
+                                        Candidat
+                                    </th>
+                                    <th class="column-date">
+                                        <i class="fas fa-calendar"></i>
+                                        Date
+                                    </th>
+                                    <th class="column-ip">
+                                        <i class="fas fa-network-wired"></i>
+                                        IP
+                                    </th>
+                                    <th class="column-anonyme">
+                                        <i class="fas fa-fingerprint"></i>
+                                        ID Anonyme
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vote in votes %}
+                                <tr class="table-row">
+                                    {% if est_administrateur %}
+                                        <td class="voter-cell">
+                                            <div class="voter-info">
+                                                <div class="voter-avatar">
+                                                    <i class="fas fa-user-circle"></i>
+                                                </div>
+                                                <div class="voter-details">
+                                                    <strong class="voter-name">{{ vote.electeur.user.username }}</strong>
+                                                    <div class="voter-code">
+                                                        <i class="fas fa-key"></i>
+                                                        {{ vote.electeur.code_acces.code }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    {% endif %}
+                                    <td class="election-cell">
+                                        <div class="election-info">
+                                            <div class="election-icon">
+                                                <i class="fas fa-landmark"></i>
+                                            </div>
+                                            <div class="election-details">
+                                                <strong class="election-name">{{ vote.election.nom }}</strong>
+                                                <div class="election-date">
+                                                    {{ vote.election.date_debut|date:"M Y" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="candidate-cell">
+                                        <div class="candidate-info">
+                                            <div class="candidate-avatar">
+                                                {% if vote.candidat.photo %}
+                                                    <img src="{{ vote.candidat.photo.url }}" alt="{{ vote.candidat.nom_complet }}" class="candidate-photo">
+                                                {% else %}
+                                                    <div class="avatar-placeholder-small">
+                                                        {{ vote.candidat.prenom|first }}{{ vote.candidat.nom|first }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="candidate-details">
+                                                <strong class="candidate-name">{{ vote.candidat.nom_complet }}</strong>
+                                                {% if vote.candidat.slogan %}
+                                                    <div class="candidate-slogan">
+                                                        "{{ vote.candidat.slogan|truncatewords:4 }}"
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="date-cell">
+                                        <div class="date-info">
+                                            <div class="vote-date">{{ vote.date_vote|date:"d/m/Y" }}</div>
+                                            <div class="vote-time">{{ vote.date_vote|date:"H:i" }}</div>
+                                            <div class="vote-relative">{{ vote.date_vote|timesince }}</div>
+                                        </div>
+                                    </td>
+                                    <td class="ip-cell">
+                                        <div class="ip-info">
+                                            <code class="ip-address">{{ vote.ip_vote }}</code>
+                                            <div class="ip-location">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                                Localisation
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="anonyme-cell">
+                                        <div class="anonyme-info">
+                                            <div class="anonyme-id">{{ vote.anonyme_id }}</div>
+                                            <div class="anonyme-hash">
+                                                {{ vote.anonyme_id|slice:":8" }}...
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cartes pour mobile -->
+                <div class="table-mobile">
+                    {% for vote in votes %}
+                    <div class="vote-card">
+                        <div class="vote-card-header">
+                            <div class="vote-id">#{{ forloop.counter }}</div>
+                            <div class="vote-date-mobile">
+                                {{ vote.date_vote|date:"d/m/Y H:i" }}
+                            </div>
+                        </div>
+                        
+                        <div class="vote-card-body">
+                            {% if est_administrateur %}
+                            <div class="vote-field">
+                                <label><i class="fas fa-user"></i> Électeur:</label>
+                                <span class="voter-mobile">{{ vote.electeur.user.username }}</span>
+                                <small class="code-mobile">{{ vote.electeur.code_acces.code }}</small>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="vote-field">
+                                <label><i class="fas fa-vote-yea"></i> Élection:</label>
+                                <span>{{ vote.election.nom }}</span>
+                            </div>
+                            
+                            <div class="vote-field">
+                                <label><i class="fas fa-user-tie"></i> Candidat:</label>
+                                <div class="candidate-mobile">
+                                    {% if vote.candidat.photo %}
+                                        <img src="{{ vote.candidat.photo.url }}" alt="{{ vote.candidat.nom_complet }}" class="candidate-photo-mobile">
+                                    {% endif %}
+                                    <span>{{ vote.candidat.nom_complet }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="vote-field">
+                                <label><i class="fas fa-network-wired"></i> IP:</label>
+                                <code class="ip-mobile">{{ vote.ip_vote }}</code>
+                            </div>
+                            
+                            <div class="vote-field">
+                                <label><i class="fas fa-fingerprint"></i> ID Anonyme:</label>
+                                <span class="anonyme-mobile">{{ vote.anonyme_id }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <h3>📭 Aucun vote enregistré</h3>
+                <p>
+                    {% if est_administrateur %}
+                        Aucun vote n'a été enregistré dans le système pour le moment.
+                    {% else %}
+                        Vous n'avez pas encore voté à aucune élection.
+                    {% endif %}
+                </p>
+                {% if not est_administrateur %}
+                    <a href="{% url 'Votes:liste_elections' %}" class="btn btn-primary">
+                        <i class="fas fa-vote-yea"></i>
+                        🗳️ Voter maintenant
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Actions Administrateur -->
+        {% if est_administrateur %}
+        <section class="section admin-actions-section fade-in-up">
+            <div class="admin-actions-grid">
+                <a href="{% url 'Codes:tableau_controle' %}" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>🔑 Gérer les codes</h3>
+                        <p>Gestion des codes d'accès et contrôle des votes</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'Votes:tableau_bord_admin' %}" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>📊 Tableau de bord</h3>
+                        <p>Statistiques complètes et analyse des résultats</p>
+                    </div>
+                </a>
+
+                <a href="/admin/Votes/vote/" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>📋 Gérer les votes</h3>
+                        <p>Interface avancée de gestion des votes</p>
+                    </div>
+                </a>
+
+                <a href="/admin/" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>⚙️ Admin Django</h3>
+                        <p>Interface d'administration complète</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <script src="{% static 'js/responsive.js' %}"></script>
+</body>
+</html>

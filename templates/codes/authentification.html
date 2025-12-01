@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentification - Système de Vote IIPEA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/connexion.css' %}">
+</head>
+<body>
+
+    <!-- Conteneur principal -->
+    <div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center">
+        <div class="row justify-content-center w-100">
+            <div class="col-xl-4 col-lg-5 col-md-6">
+                <!-- Carte principale -->
+                <div class="election-card">
+                    <!-- En-tête avec logo -->
+                    <div class="card-header-election">
+                        <div class="logo-container">
+                            <img src="{% static 'image/logo/IIPEA-LOGO.png' %}" alt="Logo IIPEA" class="logo-img">
+                        </div>
+                        <div class="header-title">
+                            <h1>PRÉSIDENTIELLE 2025</h1>
+                        </div>
+                        <div class="election-badge">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                    </div>
+
+                    <!-- Corps de la carte -->
+                    <div class="card-body-election">
+                        <!-- Messages Django -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Indicateur de statut -->
+                        <div class="status-indicator">
+                            <div class="status-dot active"></div>
+                            <span class="status-text">Système actif - Prêt pour le vote</span>
+                        </div>
+
+                        <!-- Formulaire compact -->
+                        <form method="post" class="election-form" id="authForm">
+                            {% csrf_token %}
+                            <div class="form-group-election">
+                                <label for="code" class="form-label-election">
+                                    <i class="fas fa-key me-2"></i>
+                                    Code d'Accès Unique
+                                </label>
+                                <div class="input-container">
+                                    <input type="text" 
+                                           class="form-control-election" 
+                                           id="code" 
+                                           name="code" 
+                                           placeholder="Saisissez votre code (ex: A1B2C3D4)" 
+                                           required
+                                           maxlength="20"
+                                           style="text-transform: uppercase;"
+                                           pattern="[A-Z0-9]{6,20}">
+                                    <div class="input-validation">
+                                        <i class="fas fa-check valid-icon"></i>
+                                        <i class="fas fa-times invalid-icon"></i>
+                                    </div>
+                                </div>
+                                <div class="form-hint">
+                                    <i class="fas fa-info-circle"></i>
+                                    Code fourni par l'administration électorale
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn-election" id="submitBtn">
+                                <span class="btn-content">
+                                    <i class="fas fa-lock me-2"></i>
+                                    Accéder au Bureau de Vote
+                                </span>
+                                <div class="btn-loader">
+                                    <div class="spinner-election"></div>
+                                    <span>Vérification en cours...</span>
+                                </div>
+                            </button>
+                        </form>
+
+                        <!-- Pied de page -->
+                        <div class="card-footer-election">
+                            <div class="legal-notice">
+                                <i class="fas fa-gavel"></i>
+                                <span>Processus supervisé par la Commission Électorale</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Éléments décoratifs -->
+    <div class="election-decoration">
+        <div class="decoration-item item-1"></div>
+        <div class="decoration-item item-2"></div>
+        <div class="decoration-item item-3"></div>
+        <div class="decoration-item item-4"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('authForm');
+            const codeInput = document.getElementById('code');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnContent = document.querySelector('.btn-content');
+            const btnLoader = document.querySelector('.btn-loader');
+            
+            // Masquer le loader au départ
+            btnLoader.style.display = 'none';
+
+            // Validation du code en temps réel
+            codeInput.addEventListener('input', function() {
+                const code = this.value;
+                const validIcon = document.querySelector('.valid-icon');
+                const invalidIcon = document.querySelector('.invalid-icon');
+                const pattern = /^[A-Z0-9]{6,20}$/;
+                
+                if (pattern.test(code)) {
+                    validIcon.style.opacity = '1';
+                    invalidIcon.style.opacity = '0';
+                    this.classList.add('valid');
+                    this.classList.remove('invalid');
+                } else {
+                    validIcon.style.opacity = '0';
+                    if (code.length > 0) {
+                        invalidIcon.style.opacity = '1';
+                        this.classList.add('invalid');
+                        this.classList.remove('valid');
+                    } else {
+                        invalidIcon.style.opacity = '0';
+                        this.classList.remove('invalid', 'valid');
+                    }
+                }
+            });
+
+            // Animation du bouton de soumission
+            form.addEventListener('submit', function(e) {
+                // Ne pas empêcher la soumission, juste afficher le loader
+                const code = codeInput.value.trim();
+                const pattern = /^[A-Z0-9]{6,20}$/;
+                
+                if (!pattern.test(code)) {
+                    e.preventDefault();
+                    alert('Veuillez entrer un code valide (6-20 caractères, lettres majuscules et chiffres uniquement).');
+                    return;
+                }
+                
+                // Afficher le loader et désactiver le bouton
+                btnContent.style.display = 'none';
+                btnLoader.style.display = 'flex';
+                submitBtn.disabled = true;
+                
+                // Le formulaire sera soumis normalement
+            });
+
+            // Réactiver le bouton si l'utilisateur revient en arrière
+            window.addEventListener('pageshow', function() {
+                btnContent.style.display = 'flex';
+                btnLoader.style.display = 'none';
+                submitBtn.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

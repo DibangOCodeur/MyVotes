@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Élections - Système de Vote IIPEA</title>
+    <link rel="stylesheet" href="{% static 'css/mes_elections.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <strong>PRESIDENTIELLE IIPEA 2025</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Votes:accueil' %}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Accueil
+                </a>
+                {% if not est_administrateur %}
+                <a href="{% url 'Votes:historique_votes' %}" class="nav-link">
+                    <i class="fas fa-history"></i>
+                    Historique
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <!-- En-tête de page -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">🗳️ Élections</h1>
+                    <p class="page-subtitle">Participez aux élections dans la transparence et la démocratie</p>
+                </div>
+                <div class="header-decoration">
+                    <div class="decoration-dot"></div>
+                    <div class="decoration-dot"></div>
+                    <div class="decoration-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bannière administrateur -->
+        {% if est_administrateur %}
+        <div class="admin-banner fade-in-up">
+            <div class="banner-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="banner-content">
+                <h3>👨‍💼 Mode Administrateur</h3>
+                <p>Vous visualisez les élections en tant qu'administrateur. Vous ne pouvez pas voter mais pouvez gérer le système.</p>
+            </div>
+            <div class="banner-glow"></div>
+        </div>
+        {% endif %}
+
+        <!-- Section des élections -->
+        <section class="elections-section">
+            {% if elections_avec_statut %}
+                <div class="elections-grid">
+                    {% for item in elections_avec_statut %}
+                    <div class="election-card fade-in-up {% if item.peut_voter %}can-vote{% elif item.a_deja_vote %}voted{% else %}inactive{% endif %}">
+                        <div class="card-header">
+                            <div class="status-badge">
+                                {% if item.peut_voter %}
+                                    <i class="fas fa-check-circle"></i>
+                                    Vous pouvez voter
+                                {% elif item.a_deja_vote %}
+                                    <i class="fas fa-vote-yea"></i>
+                                    Vous avez déjà voté
+                                {% elif est_administrateur %}
+                                    <i class="fas fa-user-cog"></i>
+                                    Mode admin
+                                {% else %}
+                                    <i class="fas fa-clock"></i>
+                                    Élection non active
+                                {% endif %}
+                            </div>
+                            <div class="election-meta">
+                                <span class="meta-item">
+                                    <i class="fas fa-users"></i>
+                                    {{ item.election.candidats.count }} candidats
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <h3 class="election-title">{{ item.election.nom }}</h3>
+                            <p class="election-description">{{ item.election.description }}</p>
+                            
+                            <div class="election-details">
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-play-circle"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <strong>Début</strong>
+                                        <span>{{ item.election.date_debut|date:"d/m/Y H:i" }}</span>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-icon">
+                                        <i class="fas fa-flag-checkered"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <strong>Fin</strong>
+                                        <span>{{ item.election.date_fin|date:"d/m/Y H:i" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if votes_coupes %}
+                            <div class="votes-cut-alert">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <strong>Votes coupés</strong>
+                                    <p> Les votes sont coupés vous pouvez maintenant voir les résultats définitifs en cliquant sur ce bouton </p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="action-buttons">
+                                {% if item.peut_voter and not est_administrateur and not votes_coupes %}
+                                    <a href="{% url 'Votes:detail_election' item.election.id %}" class="btn btn-primary btn-vote">
+                                        <i class="fas fa-vote-yea"></i>
+                                        Voter maintenant
+                                    </a>
+                                {% endif %}
+                                {% if votes_coupes %}
+                                <a href="{% url 'Votes:resultats_election' item.election.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Voir les Résultats
+                                </a>
+                                {% else %}
+                                <a href="{% url 'Votes:scores_candidats' item.election.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Voir les scores
+                                </a>
+                                {% endif %}
+                                {% if est_administrateur %}
+                                    <a href="/admin/Votes/election/{{ item.election.id }}/change/" class="btn btn-admin">
+                                        <i class="fas fa-cog"></i>
+                                        Gérer
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-glow"></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <!-- Aucune élection disponible -->
+                <div class="empty-state fade-in-up">
+                    <div class="empty-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h3>📭 Aucune élection disponible</h3>
+                    <p>Il n'y a actuellement aucune élection active où vous pouvez participer.</p>
+                    {% if est_administrateur %}
+                        <a href="/admin/Votes/election/add/" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            Créer une élection
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Section administrateur -->
+        {% if est_administrateur %}
+        <section class="admin-section fade-in-up">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <h2 class="section-title">⚙️ Actions Administrateur</h2>
+            </div>
+            <div class="admin-actions">
+                <a href="{% url 'Codes:tableau_controle' %}" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Gérer les codes</h3>
+                        <p>Créer et gérer les codes d'accès des électeurs</p>
+                    </div>
+                    <div class="action-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </a>
+                <a href="{% url 'Votes:tableau_bord_admin' %}" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Tableau de bord</h3>
+                        <p>Statistiques et analyses des élections</p>
+                    </div>
+                    <div class="action-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </a>
+                <a href="/admin/" class="admin-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <div class="action-content">
+                        <h3>Admin Django</h3>
+                        <p>Interface d'administration complète</p>
+                    </div>
+                    <div class="action-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </a>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        // Animation des éléments au défilement
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.fade-in-up');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        // Particules de fond
+        function createParticles() {
+            const container = document.querySelector('.particles-container');
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 8 + 12) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            animateOnScroll();
+            window.addEventListener('scroll', animateOnScroll);
+
+            // Effet de survol sur les cartes
+            document.querySelectorAll('.election-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(-2px) scale(1)';
+                });
+            });
+
+            // Effet de survol sur les actions admin
+            document.querySelectorAll('.admin-action-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(8px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

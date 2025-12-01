@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ election.nom }} - Système de Vote</title>
+    <link rel="stylesheet" href="{% static 'css/detail_election.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animation de fond -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-vote-yea"></i>
+                <strong>ELECTION PRESIDENTIELLE 2025</strong>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'Votes:liste_elections' %}" class="nav-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="nav-text">Retour aux élections</span>
+                </a>
+                <a href="{% url 'Codes:deconnexion' %}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="nav-text">Déconnexion</span>
+                </a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- En-tête de page -->
+    <header class="page-header">
+        <div class="header-container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">{{ election.nom }}</h1>
+                    <p class="page-subtitle">Choisissez votre candidat avec attention</p>
+                </div>
+                <div class="header-status">
+                    {% if election.est_en_cours %}
+                    <div class="status-badge active">
+                        <i class="fas fa-circle"></i>
+                        Élection en cours
+                    </div>
+                    {% else %}
+                    <div class="status-badge finished">
+                        <i class="fas fa-flag-checkered"></i>
+                        Élection terminée
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+        <!-- Section informations élection -->
+        <section class="section election-info fade-in-up">
+            <div class="election-details">
+                <div class="details-grid">
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h3>Description</h3>
+                            <p>{{ election.description }}</p>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h3>Période de vote</h3>
+                            <p>Du {{ election.date_debut|date:"d/m/Y H:i" }}<br>au {{ election.date_fin|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h3>Candidats</h3>
+                            <p>{{ candidats|length }} candidat{{ candidats|length|pluralize }}</p>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h3>Temps restant</h3>
+                            <p class="countdown" data-end="{{ election.date_fin|date:'c' }}">Calcul en cours...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section candidats -->
+        <section class="section candidates-section">
+            <div class="section-header">
+                <p class="section-subtitle">Cliquez sur "Voter" pour choisir votre candidat</p>
+            </div>
+
+            <div class="candidates-grid">
+                {% for candidat in candidats %}
+                <div class="candidate-card fade-in-up" data-candidate-id="{{ candidat.id }}">
+                    <div class="card-header">
+                        <div class="candidate-number">
+                            {{ forloop.counter }}
+                        </div>
+                        <div class="card-glow"></div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="candidate-avatar">
+                            {% if candidat.photo %}
+                            <img src="{{ candidat.photo.url }}" alt="{{ candidat.prenom }} {{ candidat.nom }}" class="candidate-photo">
+                            {% else %}
+                            <div class="avatar-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                            <div class="avatar-frame"></div>
+                        </div>
+
+                        <div class="candidate-info">
+                            <h3 class="candidate-name">{{ candidat.prenom }} {{ candidat.nom }}</h3>
+                            
+                            {% if candidat.slogan %}
+                            <p class="candidate-slogan">"{{ candidat.slogan }}"</p>
+                            {% endif %}
+                            
+                            {% if candidat.description %}
+                            <div class="candidate-description">
+                                {{ candidat.description|truncatewords:25 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <form method="post" action="{% url 'Votes:voter' election.id candidat.id %}" class="vote-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-vote">
+                                <i class="fas fa-vote-yea"></i>
+                                Voter
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Redirection en cours...</p>
+        </div>
+    </div>
+
+    <script src="{% static 'js/responsive.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- templates/admin/codes/codeacces_change_list.html -->
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools %}
+    <div class="object-tools">
+        <a href="generer-codes/" class="button" style="background-color: #417690; color: white;">
+            🎫 Générer des codes automatiquement
+        </a>
+        {{ block.super }}
+    </div>
+{% endblock %}

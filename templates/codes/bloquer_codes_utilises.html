@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloquer les codes utilisés - Système de Vote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #dc3545;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc3545;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #dc3545;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-message {
+            display: none;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .info-section {
+            background: #e7f3ff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+
+        .info-section h4 {
+            color: #004085;
+            margin-bottom: 1rem;
+        }
+
+        .info-section ul {
+            margin-left: 1.5rem;
+        }
+
+        .info-section li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔒 Bloquer les codes utilisés</h1>
+        <p>Action de sécurité définitive pour les codes ayant déjà servi</p>
+    </div>
+
+    <div class="container">
+        <!-- Messages Django -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="action-card">
+            <h2>Action de sécurité</h2>
+            <p>Cette action va <strong>bloquer définitivement</strong> tous les codes d'accès qui ont déjà été utilisés pour voter.</p>
+
+            <!-- Statistiques -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.codes_utilises }}</div>
+                    <p>Codes utilisés à bloquer</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.codes_bloques }}</div>
+                    <p>Codes déjà bloqués</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_codes }}</div>
+                    <p>Total des codes</p>
+                </div>
+            </div>
+
+            <!-- Messages d'alerte -->
+            {% if stats.codes_utilises == 0 %}
+            <div class="alert alert-info">
+                <h4>ℹ️ Aucun code à bloquer</h4>
+                <p>Tous les codes utilisés sont déjà bloqués ou aucun code n'a été utilisé pour le moment.</p>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <h4>⚠️ Attention - Action irréversible</h4>
+                <p>Le blocage des codes utilisés est une action de sécurité définitive :</p>
+                <ul>
+                    <li>Les codes bloqués ne pourront <strong>plus jamais être utilisés</strong></li>
+                    <li>Cette action ne peut pas être annulée</li>
+                    <li>Les électeurs concernés ne pourront plus se ré-authentifier</li>
+                    <li>Cette action est recommandée après la fin des élections</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Section d'information -->
+            <div class="info-section">
+                <h4>📋 Pourquoi bloquer les codes utilisés ?</h4>
+                <ul>
+                    <li><strong>Sécurité renforcée</strong> : Empêche toute réutilisation frauduleuse</li>
+                    <li><strong>Conformité</strong> : Garantit l'unicité stricte des votes</li>
+                    <li><strong>Audit</strong> : Marque définitivement les codes comme "consommés"</li>
+                    <li><strong>Nettoyage</strong> : Permet de distinguer les codes actifs/inactifs/bloqués</li>
+                </ul>
+            </div>
+
+            <!-- Indicateur de chargement -->
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Blocage des codes en cours...</p>
+            </div>
+
+            <!-- Message de résultat -->
+            <div class="result-message" id="resultMessage"></div>
+
+            <!-- Boutons d'action -->
+            <div class="action-buttons">
+                {% if stats.codes_utilises > 0 %}
+                <form method="post" id="blockForm" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" id="blockButton">
+                        🔒 Bloquer {{ stats.codes_utilises }} codes utilisés
+                    </button>
+                </form>
+                {% endif %}
+                
+                <a href="{% url 'Codes:tableau_controle' %}" class="btn btn-secondary">
+                    ↩️ Retour au tableau de contrôle
+                </a>
+                
+                <a href="{% url 'admin:Codes_codeacces_changelist' %}?status__exact=utilise" 
+                   class="btn btn-secondary" target="_blank">
+                    📊 Voir les codes utilisés
+                </a>
+            </div>
+        </div>
+
+        <!-- Informations supplémentaires -->
+        <div class="action-card">
+            <h3>📊 État du système</h3>
+            <div class="stats-grid">
+                <div class="stat-card" style="border-left-color: #28a745;">
+                    <div class="stat-number" style="color: #28a745;">
+                        {{ stats.total_codes|add:stats.codes_utilises|add:stats.codes_bloques }}
+                    </div>
+                    <p>Codes actifs</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #ffc107;">
+                    <div class="stat-number" style="color: #ffc107;">
+                        {{ stats.codes_utilises }}
+                    </div>
+                    <p>Codes utilisés (à bloquer)</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #dc3545;">
+                    <div class="stat-number" style="color: #dc3545;">
+                        {{ stats.codes_bloques }}
+                    </div>
+                    <p>Codes bloqués (définitif)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('blockForm');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const resultMessage = document.getElementById('resultMessage');
+            const blockButton = document.getElementById('blockButton');
+            
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Désactiver le bouton
+                    blockButton.disabled = true;
+                    blockButton.innerHTML = '⏳ Blocage en cours...';
+                    
+                    // Afficher l'indicateur de chargement
+                    loadingIndicator.style.display = 'block';
+                    resultMessage.style.display = 'none';
+                    
+                    // Envoyer la requête
+                    fetch(this.action, {
+                        method: 'POST',
+                        body: new FormData(this),
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        // Cacher l'indicateur de chargement
+                        loadingIndicator.style.display = 'none';
+                        
+                        // Afficher le résultat
+                        resultMessage.textContent = data.message;
+                        resultMessage.className = 'result-message ' + (data.success ? 'success' : 'error');
+                        resultMessage.style.display = 'block';
+                        
+                        if (data.success) {
+                            // Mettre à jour l'interface
+                            blockButton.innerHTML = '✅ Codes bloqués';
+                            blockButton.style.background = '#28a745';
+                            
+                            // Rafraîchir la page après 2 secondes
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 2000);
+                        } else {
+                            // Réactiver le bouton en cas d'erreur
+                            blockButton.disabled = false;
+                            blockButton.innerHTML = '🔒 Réessayer le blocage';
+                        }
+                    })
+                    .catch(error => {
+                        // Cacher l'indicateur de chargement
+                        loadingIndicator.style.display = 'none';
+                        
+                        // Afficher l'erreur
+                        resultMessage.textContent = 'Erreur lors du blocage des codes: ' + error;
+                        resultMessage.className = 'result-message error';
+                        resultMessage.style.display = 'block';
+                        
+                        // Réactiver le bouton
+                        blockButton.disabled = false;
+                        blockButton.innerHTML = '🔒 Réessayer le blocage';
+                    });
+                });
+            }
+            
+            // Confirmation avant soumission (pour les navigateurs sans JS)
+            blockButton.addEventListener('click', function(e) {
+                if (!window.fetch) {
+                    // Fallback pour les navigateurs sans fetch
+                    const confirmation = confirm(
+                        `Êtes-vous sûr de vouloir bloquer définitivement ${ {{ stats.codes_utilises }} } codes utilisés ?\n\nCette action est irréversible !`
+                    );
+                    
+                    if (!confirmation) {
+                        e.preventDefault();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
