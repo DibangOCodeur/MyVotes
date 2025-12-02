@@ -12,10 +12,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-*3g^)oio^%9f=gohoyi$1gmobc9@l6k$f88d2he366r7ki+2k*'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 
+ALLOWED_HOSTS = ['votre_nom.pythonanywhere.com', 'localhost']
 
 
 # Application definition
@@ -67,11 +68,14 @@ WSGI_APPLICATION = 'Elections.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'elections',        # Nom de la base de données
+        'USER': 'postgres',          # Votre utilisateur PostgreSQL
+        'PASSWORD': '2001DBG01',    # Mot de passe de l'utilisateur
+        'HOST': 'localhost',                 # Ou l'adresse IP de votre serveur
+        'PORT': '5432',                      # Port par défaut de PostgreSQL
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -115,10 +119,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-
-
-
 
 
 STATIC_URL = '/static/'
