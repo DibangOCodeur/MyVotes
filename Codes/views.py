@@ -37,7 +37,7 @@ def get_client_ip(request):
 def authentifier_par_code(request):
     """Vue d'authentification par code unique"""
     if request.user.is_authenticated:
-        return redirect('Votes:liste_elections')
+        return redirect('Votes:accueil')
     
     if request.method == 'POST':
         code = request.POST.get('code', '').strip().upper()
@@ -57,7 +57,7 @@ def authentifier_par_code(request):
                     user = electeur.user
                     login(request, user)
                     messages.info(request, "Bienvenue ! Vous pouvez consulter les résultats des élections.")
-                    return redirect('Votes:liste_elections')
+                    return redirect('Votes:accueil')
                 except Electeur.DoesNotExist:
                     messages.error(request, "Code invalide.")
                     return render(request, 'Codes/authentification.html')
@@ -80,7 +80,7 @@ def authentifier_par_code(request):
                 # Connecter l'utilisateur existant
                 login(request, user)
                 messages.success(request, "Authentification réussie !")
-                return redirect('Votes:liste_elections')
+                return redirect('Votes:accueil')
                 
             except Electeur.DoesNotExist:
                 # Créer un nouvel utilisateur et électeur AUTOMATIQUEMENT
@@ -113,7 +113,7 @@ def authentifier_par_code(request):
                     login(request, user)
                 
                 messages.success(request, "Compte créé et authentification réussie ! Vous pouvez maintenant voter.")
-                return redirect('Votes:liste_elections')
+                return redirect('Votes:accueil')
             
         except CodeAcces.DoesNotExist:
             messages.error(request, "Code invalide. Vérifiez et réessayez.")
@@ -124,11 +124,23 @@ def authentifier_par_code(request):
     
     return render(request, 'Codes/authentification.html')
 
+
 def deconnexion(request):
-    """Vue de déconnexion"""
+    """Vue de déconnexion avec nettoyage des messages"""
+    # Sauvegarder les messages actuels si nécessaire
+    messages_storage = messages.get_messages(request)
+    
+    # Déconnecter l'utilisateur
     logout(request)
+    
+    # Nettoyer TOUS les messages existants
+    list(messages_storage)  # Cette ligne vide la liste des messages
+    
+    # Ajouter seulement le message de déconnexion
     messages.success(request, "Vous avez été déconnecté avec succès.")
+    
     return redirect('Codes:authentification')
+    
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import JsonResponse

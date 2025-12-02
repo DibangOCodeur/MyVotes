@@ -13,4 +13,5 @@ urlpatterns = [
     path('resultats/<int:election_id>/', views.resultats_election, name='resultats_election'),
     path('scores/<int:election_id>/', views.scores_candidats, name='scores_candidats'),
     path('admin/tableau-bord/', views.tableau_bord_admin, name='tableau_bord_admin'),
+    path('admin/second-tour/<int:election_id>/', views.admin_second_tour, name='admin_second_tour'),
 ]

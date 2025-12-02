@@ -27,7 +27,7 @@
         <div class="nav-container">
             <div class="nav-logo">
                 <i class="fas fa-chart-bar"></i>
-                <strong>Scores détaillés</strong>
+                <strong>SCORES DETAILLÉS - {{ election.nom }}</strong>
             </div>
             <div class="nav-links">
                 <a href="{% url 'Votes:accueil' %}">
@@ -44,282 +44,211 @@
         </div>
     </div>
 
-    <!-- Vérification de la variable est_administrateur -->
-    {% if est_administrateur %}
-        <!-- CONTENU ADMINISTRATEUR -->
-        <div class="container">
-            <!-- Carte d'en-tête -->
-            <div class="election-card animated-card">
-                <div class="card-header-election">
-                    <div class="election-badge rotating-badge">
-                        <i class="fas fa-chart-pie"></i>
-                    </div>
-                    <div class="header-title">
-                        <h1 class="title-animation">📊 {{ election.nom }}</h1>
-                        <p class="subtitle">Analyse complète des résultats par candidat</p>
-                    </div>
-                    <div class="header-line"></div>
-                    <div class="header-sparkles">
-                        <div class="sparkle"></div>
-                        <div class="sparkle"></div>
-                        <div class="sparkle"></div>
-                        <div class="sparkle"></div>
-                        <div class="sparkle"></div>
-                    </div>
+    <!-- Contenu principal -->
+    <div class="container">
+        <!-- Carte d'en-tête -->
+        <div class="election-card animated-card">
+            <div class="card-header-election">
+                <div class="election-badge rotating-badge">
+                    <i class="fas fa-chart-pie"></i>
                 </div>
+                <div class="header-title">
+                    <h1 class="title-animation">📊 {{ election.nom }}</h1>
+                    <p class="subtitle">
+                        {% if election.en_second_tour %}
+                        Scores du Second Tour - Basés sur les scores
+                        {% else %}
+                        Analyse complète des scores par candidat
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="header-line"></div>
+                <div class="header-sparkles">
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                    <div class="sparkle"></div>
+                </div>
+            </div>
+        </div>
+        {% if user.is_staff %}
 
-                <!-- Statistiques rapides -->
-                <div class="card-body-election">
-                    <div class="stats-overview">
-                        <div class="overview-item">
-                            <div class="overview-icon">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div class="overview-content">
-                                <div class="overview-number">{{ total_votes }}</div>
-                                <div class="overview-label">Votes totaux</div>
-                            </div>
-                        </div>
-                        <div class="overview-item">
-                            <div class="overview-icon">
-                                <i class="fas fa-user-friends"></i>
-                            </div>
-                            <div class="overview-content">
-                                <div class="overview-number">{{ scores|length }}</div>
-                                <div class="overview-label">Candidats</div>
-                            </div>
-                        </div>
-                        <div class="overview-item">
-                            <div class="overview-icon">
-                                <i class="fas fa-trophy"></i>
-                            </div>
-                            <div class="overview-content">
-                                <div class="overview-number">{{ top_candidate.pourcentage }}%</div>
-                                <div class="overview-label">Meilleur score</div>
-                            </div>
-                        </div>
+        <!-- Tableau des scores détaillés -->
+        <div class="election-card animated-card">
+            <div class="card-header-election">
+                <div class="header-title">
+                    <h2 class="title-animation">🏅 Classement par Score</h2>
+                    <p class="subtitle">Basé sur les scores des candidats</p>
+                </div>
+                <div class="header-line"></div>
+                <div class="ranking-decoration">
+                    <div class="chart-icon">
+                        <i class="fas fa-chart-line"></i>
                     </div>
                 </div>
             </div>
 
-            <!-- Tableau des scores détaillés -->
-            <div class="election-card animated-card">
-                <div class="card-header-election">
-                    <div class="header-title">
-                        <h2 class="title-animation">🏅 Classement détaillé</h2>
+            <div class="card-body-election">
+                <div class="scores-table">
+                    <div class="table-header">
+                        <div class="header-cell position-header">Position</div>
+                        <div class="header-cell candidate-header">Candidat</div>
+                        <div class="header-cell votes-header">Votes</div>
+                        <div class="header-cell percentage-header">% du total</div>
                     </div>
-                    <div class="header-line"></div>
-                    <div class="ranking-decoration">
-                        <div class="chart-icon">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="card-body-election">
-                    <div class="scores-table">
-                        <div class="table-header">
-                            <div class="header-cell position-header">Position</div>
-                            <div class="header-cell candidate-header">Candidat</div>
-                            <div class="header-cell votes-header">Votes</div>
-                            <div class="header-cell percentage-header">Pourcentage</div>
-                            <div class="header-cell progress-header">Progression</div>
-                        </div>
-
-                        <div class="table-body">
-                            {% for score in scores %}
-                            <div class="score-row fade-in-up {% if forloop.first %}winner-row{% endif %}">
-                                <div class="table-cell position-cell">
-                                    <div class="position-badge {% if forloop.first %}first-position{% elif forloop.counter == 2 %}second-position{% elif forloop.counter == 3 %}third-position{% else %}other-position{% endif %}">
-                                        <span class="position-number">{{ forloop.counter }}</span>
-                                        <div class="position-glow"></div>
-                                        {% if forloop.first %}
-                                        <div class="crown-icon">
-                                            <i class="fas fa-crown"></i>
-                                        </div>
-                                        {% endif %}
+                    <div class="table-body">
+                        {% for score in scores %}
+                        <div class="score-row fade-in-up {% if forloop.first %}winner-row{% endif %}">
+                            <div class="table-cell position-cell">
+                                <div class="position-badge {% if forloop.first %}first-position{% elif forloop.counter == 2 %}second-position{% elif forloop.counter == 3 %}third-position{% else %}other-position{% endif %}">
+                                    <span class="position-number">{{ score.position }}</span>
+                                    <div class="position-glow"></div>
+                                    {% if forloop.first %}
+                                    <div class="crown-icon">
+                                        <i class="fas fa-crown"></i>
                                     </div>
+                                    {% endif %}
                                 </div>
+                            </div>
 
-                                <div class="table-cell candidate-cell">
-                                    <div class="candidate-info">
-                                        {% if score.candidat.photo %}
-                                        <div class="candidate-avatar">
-                                            <img src="{{ score.candidat.photo.url }}" alt="{{ score.candidat.prenom }} {{ score.candidat.nom }}" class="candidate-photo">
-                                            <div class="avatar-glow"></div>
+                            <div class="table-cell candidate-cell">
+                                <div class="candidate-info">
+                                    {% if score.candidat.photo %}
+                                    <div class="candidate-avatar">
+                                        <img src="{{ score.candidat.photo.url }}" alt="{{ score.candidat.prenom }} {{ score.candidat.nom }}" class="candidate-photo">
+                                        <div class="avatar-glow"></div>
+                                    </div>
+                                    {% else %}
+                                    <div class="candidate-avatar">
+                                        <div class="avatar-placeholder">
+                                            <i class="fas fa-user"></i>
                                         </div>
-                                        {% else %}
-                                        <div class="candidate-avatar">
-                                            <div class="avatar-placeholder">
-                                                <i class="fas fa-user"></i>
-                                            </div>
-                                        </div>
-                                        {% endif %}
-                                        <div class="candidate-details">
-                                            <div class="candidate-name">
-                                                {{ score.candidat.prenom }} {{ score.candidat.nom }}
-                                                {% if forloop.first %}
-                                                <span class="winner-tag">
-                                                    <i class="fas fa-star"></i>
-                                                    Gagnant
-                                                </span>
-                                                {% endif %}
-                                            </div>
-                                            {% if score.candidat.slogan %}
-                                            <div class="candidate-slogan">"{{ score.candidat.slogan }}"</div>
+                                    </div>
+                                    {% endif %}
+                                    <div class="candidate-details">
+                                        <div class="candidate-name">
+                                            {{ score.candidat.prenom }} {{ score.candidat.nom }}
+                                            {% if forloop.first %}
+                                            <span class="winner-tag">
+                                                <i class="fas fa-star"></i>
+                                                En tête
+                                            </span>
+                                            {% endif %}
+                                            {% if score.qualifie_second_tour %}
+                                            <span class="st-badge">
+                                                <i class="fas fa-redo"></i>
+                                                2nd Tour
+                                            </span>
                                             {% endif %}
                                         </div>
-                                    </div>
-                                </div>
-
-                                <div class="table-cell votes-cell">
-                                    <div class="votes-display">
-                                        <div class="votes-number">{{ score.votes }}</div>
-                                        <div class="votes-label">voix</div>
-                                    </div>
-                                </div>
-
-                                <div class="table-cell percentage-cell">
-                                    <div class="percentage-display">
-                                        <div class="percentage-number">{{ score.pourcentage }}%</div>
-                                        <div class="percentage-bar-container">
-                                            <div class="percentage-bar">
-                                                <div class="percentage-fill" style="width: {{ score.pourcentage }}%;" data-percentage="{{ score.pourcentage }}"></div>
-                                                <div class="percentage-glow"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="table-cell progress-cell">
-                                    <div class="progress-indicator">
-                                        {% if forloop.first %}
-                                        <div class="progress-badge champion">
-                                            <i class="fas fa-trophy"></i>
-                                            Leader
-                                        </div>
-                                        {% elif score.pourcentage > 20 %}
-                                        <div class="progress-badge strong">
-                                            <i class="fas fa-fire"></i>
-                                            Fort
-                                        </div>
-                                        {% elif score.pourcentage > 10 %}
-                                        <div class="progress-badge medium">
-                                            <i class="fas fa-chart-line"></i>
-                                            Moyen
-                                        </div>
-                                        {% else %}
-                                        <div class="progress-badge low">
-                                            <i class="fas fa-seedling"></i>
-                                            Émergent
-                                        </div>
+                                        {% if score.candidat.slogan %}
+                                        <div class="candidate-slogan">"{{ score.candidat.slogan }}"</div>
                                         {% endif %}
                                     </div>
                                 </div>
                             </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Graphique circulaire (visuel) -->
-            <div class="election-card animated-card">
-                <div class="card-header-election">
-                    <div class="header-title">
-                        <h2 class="title-animation">📈 Répartition des votes</h2>
-                    </div>
-                    <div class="header-line"></div>
-                </div>
-
-                <div class="card-body-election">
-                    <div class="chart-container">
-                        <div class="pie-chart-visual">
-                            {% for score in scores|slice:":6" %}
-                            <div class="chart-segment" style="--percentage: {{ score.pourcentage }}%; --color: hsl({{ forloop.counter0|add:1|add:forloop.counter0|add:forloop.counter0|add:forloop.counter0 }}0, 70%, 50%); --index: {{ forloop.counter0 }};">
-                                <div class="segment-label">
-                                    <span class="segment-name">{{ score.candidat.prenom|slice:":1" }}.{{ score.candidat.nom|slice:":1" }}</span>
-                                    <span class="segment-percentage">{{ score.pourcentage }}%</span>
+                            <div class="table-cell votes-cell">
+                                <div class="votes-display">
+                                    <div class="votes-number">{{ score.score }}</div>
+                                    <div class="votes-label">voix</div>
                                 </div>
                             </div>
-                            {% endfor %}
-                        </div>
-                        <div class="chart-legend">
-                            {% for score in scores|slice:":6" %}
-                            <div class="legend-item fade-in-up">
-                                <div class="legend-color" style="background: hsl({{ forloop.counter0|add:1|add:forloop.counter0|add:forloop.counter0|add:forloop.counter0 }}0, 70%, 50%);"></div>
-                                <div class="legend-name">{{ score.candidat.prenom }} {{ score.candidat.nom }}</div>
-                                <div class="legend-percentage">{{ score.pourcentage }}%</div>
-                                <div class="legend-votes">{{ score.votes }} voix</div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Actions -->
-            <div class="action-section">
-                <a href="{% url 'Votes:resultats_election' election.id %}" class="btn-election glow-button">
-                    <div class="btn-content">
-                        <i class="fas fa-arrow-left"></i>
-                        Retour aux résultats
-                    </div>
-                    <div class="btn-shine"></div>
-                </a>
-            </div>
-        </div>
-
-    {% else %}
-        <!-- CONTENU UTILISATEUR NORMAL -->
-        <div class="container">
-            <div class="election-card animated-card">
-                <div class="card-header-election">
-                    <div class="header-title">
-                        <h2 class="title-animation">📊 Résultats de l'élection</h2>
-                        <p class="subtitle">Résultats publics de {{ election.nom }}</p>
-                    </div>
-                    <div class="header-line"></div>
-                </div>
-
-                <div class="card-body-election">
-                    <div class="chart-container">
-                        <div class="pie-chart-visual">
-                            {% for score in scores|slice:":6" %}
-                            <div class="chart-segment" style="--percentage: {{ score.pourcentage }}%; --color: hsl({{ forloop.counter0|add:1|add:forloop.counter0|add:forloop.counter0|add:forloop.counter0 }}0, 70%, 50%); --index: {{ forloop.counter0 }};">
-                                <div class="segment-label">
-                                    <span class="segment-name">{{ score.candidat.prenom|slice:":1" }}.{{ score.candidat.nom|slice:":1" }}</span>
-                                    <span class="segment-percentage">{{ score.pourcentage }}%</span>
+                            <div class="table-cell percentage-cell">
+                                <div class="percentage-display">
+                                    <div class="percentage-number">{{ score.pourcentage }}%</div>
+                                    <div class="percentage-bar-container">
+                                        <div class="percentage-bar">
+                                            <div class="percentage-fill" style="width: {{ score.pourcentage }}%;" data-percentage="{{ score.pourcentage }}"></div>
+                                            <div class="percentage-glow"></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            {% endfor %}
                         </div>
-                        <div class="chart-legend">
-                            {% for score in scores|slice:":6" %}
-                            <div class="legend-item fade-in-up">
-                                <div class="legend-color" style="background: hsl({{ forloop.counter0|add:1|add:forloop.counter0|add:forloop.counter0|add:forloop.counter0 }}0, 70%, 50%);"></div>
-                                <div class="legend-name">{{ score.candidat.prenom }} {{ score.candidat.nom }}</div>
-                                <div class="legend-percentage">{{ score.pourcentage }}%</div>
-                                <div class="legend-votes">{{ score.votes }} voix</div>
+                        {% empty %}
+                        <div class="no-scores fade-in-up">
+                            <div class="no-scores-icon">
+                                <i class="fas fa-chart-bar"></i>
                             </div>
-                            {% endfor %}
+                            <h3>Aucun score disponible</h3>
+                            <p>Les scores n'ont pas encore été calculés pour cette élection.</p>
                         </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
+        </div>
+        {% endif %}
 
-            <!-- Actions pour utilisateur normal -->
-            <div class="action-section">
-                <a href="{% url 'Votes:resultats_election' election.id %}" class="btn-election glow-button">
-                    <div class="btn-content">
-                        <i class="fas fa-arrow-left"></i>
-                        Retour aux résultats
+        <!-- Graphique et légende -->
+        <div class="election-card animated-card">
+            <div class="card-header-election">
+                <div class="header-title">
+                    <h2 class="title-animation">📈 Répartition des Scores</h2>
+                </div>
+                <div class="header-line"></div>
+            </div>
+
+            <div class="card-body-election">
+                <div class="chart-container">
+                    <div class="pie-chart-visual">
+                        {% for score in scores|slice:":6" %}
+                        <div class="chart-segment" style="--percentage: {{ score.pourcentage }}%; --color: hsl({{ forloop.counter0|add:1|add:forloop.counter0|add:forloop.counter0|add:forloop.counter0 }}0, 70%, 50%); --index: {{ forloop.counter0 }};">
+                            <div class="segment-label">
+                                <span class="segment-name">{{ score.candidat.prenom|slice:":1" }}.{{ score.candidat.nom|slice:":1" }}</span>
+                                <span class="segment-percentage">{{ score.pourcentage }}%</span>
+                                <span class="segment-score">{{ score.score }} voix</span>
+                            </div>
+                        </div>
+                        {% endfor %}
                     </div>
-                    <div class="btn-shine"></div>
-                </a>
+                    <div class="chart-legend">
+                        {% for score in scores|slice:":6" %}
+                        <div class="legend-item fade-in-up">
+                            <div class="legend-color" style="background: hsl({{ forloop.counter0|add:1|add:forloop.counter0|add:forloop.counter0|add:forloop.counter0 }}0, 70%, 50%);"></div>
+                            <div class="legend-name">{{ score.candidat.prenom }} {{ score.candidat.nom }}</div>
+                            <div class="legend-percentage">{{ score.pourcentage }}%</div>
+                            <div class="legend-votes">{{ score.score }} voix</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
             </div>
         </div>
-    {% endif %}
+        {% if user.is_staff %}
+        <div class="action-section">
+            <a href="{% url 'Votes:resultats_election' election.id %}" class="btn-election glow-button">
+                <div class="btn-content">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour aux résultats
+                </div>
+                <div class="btn-shine"></div>
+            </a>
+        {% endif %}
+            
+            {% if election.en_second_tour %}
+                {% if user.is_staff %}
+
+                    <a href="{% url 'Votes:details_second_tour' election.id %}" class="btn-election second-tour-btn">
+                        <div class="btn-content">
+                            <i class="fas fa-redo"></i>
+                            Détails Second Tour
+                        </div>
+                    </a>
+                    <a href="{% url 'Votes:tableau_bord_admin' %}" class="btn-election admin-btn">
+                        <div class="btn-content">
+                            <i class="fas fa-cog"></i>
+                            Tableau de Bord
+                        </div>
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
 
     <script>
         // Animation des pourcentages
@@ -350,13 +279,15 @@
         // Particules de fond
         function createParticles() {
             const container = document.querySelector('.particles-container');
-            for (let i = 0; i < 15; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + 'vw';
-                particle.style.animationDelay = Math.random() * 10 + 's';
-                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
-                container.appendChild(particle);
+            if (container) {
+                for (let i = 0; i < 15; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + 'vw';
+                    particle.style.animationDelay = Math.random() * 10 + 's';
+                    particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                    container.appendChild(particle);
+                }
             }
         }
 
@@ -373,16 +304,27 @@
                     winnerRow.classList.add('celebrate');
                 }, 800);
             }
-        });
 
-        // Effet de survol sur les lignes
-        document.querySelectorAll('.score-row').forEach(row => {
-            row.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-2px)';
+            // Effet de survol sur les lignes
+            document.querySelectorAll('.score-row').forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                    this.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.2)';
+                });
+                
+                row.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+                });
             });
-            
-            row.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
+
+            // Animation des scores
+            const scoreElements = document.querySelectorAll('.highlight-score');
+            scoreElements.forEach(score => {
+                const value = parseInt(score.textContent);
+                if (value > 0) {
+                    score.style.animation = 'pulse 1.5s infinite alternate';
+                }
             });
         });
     </script>

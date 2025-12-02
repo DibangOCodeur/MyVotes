@@ -121,10 +121,10 @@
                             <i class="fas fa-circle"></i>
                             Active
                         </span>
-                        <div class="card-badge">
+                        {% comment %} <div class="card-badge">
                             <i class="fas fa-users"></i>
-                            {{ election.get_total_votes }} votes
-                        </div>
+                            {{ election.get_total_scores }} votes
+                        </div> {% endcomment %}
                     </div>
                     <div class="card-body">
                         <h3 class="election-title">{{ election.nom }}</h3>

@@ -102,7 +102,7 @@
                         </div>
                         <div class="detail-content">
                             <h3>Candidats</h3>
-                            <p>{{ candidats|length }} candidat{{ candidats|length|pluralize }}</p>
+                            <p>{{ election.candidats.count }} candidats</p>
                         </div>
                     </div>
                     <div class="detail-card">
@@ -122,11 +122,14 @@
         <section class="section candidates-section">
             <div class="section-header">
                 <p class="section-subtitle">Cliquez sur "Voter" pour choisir votre candidat</p>
+                {% if en_second_tour %}
+                <p class="section-note">Second tour - Seuls les deux candidats les mieux placés sont présents</p>
+                {% endif %}
             </div>
 
             <div class="candidates-grid">
-                {% for candidat in candidats %}
-                <div class="candidate-card fade-in-up" data-candidate-id="{{ candidat.id }}">
+                {% for candidat_info in candidats_avec_scores %}
+                <div class="candidate-card fade-in-up" data-candidate-id="{{ candidat_info.candidat.id }}">
                     <div class="card-header">
                         <div class="candidate-number">
                             {{ forloop.counter }}
@@ -136,8 +139,8 @@
 
                     <div class="card-body">
                         <div class="candidate-avatar">
-                            {% if candidat.photo %}
-                            <img src="{{ candidat.photo.url }}" alt="{{ candidat.prenom }} {{ candidat.nom }}" class="candidate-photo">
+                            {% if candidat_info.candidat.photo %}
+                            <img src="{{ candidat_info.candidat.photo.url }}" alt="{{ candidat_info.candidat.prenom }} {{ candidat_info.candidat.nom }}" class="candidate-photo">
                             {% else %}
                             <div class="avatar-placeholder">
                                 <i class="fas fa-user"></i>
@@ -147,22 +150,22 @@
                         </div>
 
                         <div class="candidate-info">
-                            <h3 class="candidate-name">{{ candidat.prenom }} {{ candidat.nom }}</h3>
+                            <h3 class="candidate-name">{{ candidat_info.candidat.prenom }} {{ candidat_info.candidat.nom }}</h3>
                             
-                            {% if candidat.slogan %}
-                            <p class="candidate-slogan">"{{ candidat.slogan }}"</p>
+                            {% if candidat_info.candidat.slogant %}
+                            <p class="candidate-slogan">"{{ candidat_info.candidat.slogant }}"</p>
                             {% endif %}
                             
-                            {% if candidat.description %}
+                            {% if candidat_info.candidat.description %}
                             <div class="candidate-description">
-                                {{ candidat.description|truncatewords:25 }}
+                                {{ candidat_info.candidat.description|truncatewords:25 }}
                             </div>
                             {% endif %}
                         </div>
                     </div>
 
                     <div class="card-footer">
-                        <form method="post" action="{% url 'Votes:voter' election.id candidat.id %}" class="vote-form">
+                        <form method="post" action="{% url 'Votes:voter' election.id candidat_info.candidat.id %}" class="vote-form">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-vote">
                                 <i class="fas fa-vote-yea"></i>
